@@ -4,9 +4,21 @@ from fastapi import FastAPI
 
 app = FastAPI()
 
+fake_db = [
+    {"title": "Criando uma aplicação com Django", "date": datetime.now(UTC), "active": True},
+    {"title": "Criando uma aplicação com FastAPI", "date": datetime.now(UTC), "active": True},
+    {"title": "Criando uma aplicação com Flask", "date": datetime.now(UTC), "active": False},
+    {"title": "Criando uma aplicação com Starlette", "date": datetime.now(UTC), "active": True},
+]
+
+
+@app.get("/posts")
+def read_posts(skip: int=0, limit: int=len(fake_db), active: bool=True):
+    return [post for post in fake_db[skip: skip + limit] if post["active"] is active]
+
 
 @app.get("/posts/{framework}")
-def read_posts(framework: str):
+def read_frameworkposts(framework: str):
     return {
         "posts": [
             {
