@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from fastapi import FastAPI
+from fastapi import FastAPI, status
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -16,14 +16,15 @@ class Post(BaseModel):
     title: str
     date: datetime = datetime.now(UTC)
     active: bool = False
+    author: str
 
-@app.post("/posts")
+@app.post("/posts/", status_code=status.HTTP_201_CREATED)
 def create_post(post: Post):
-    fake_db.append(post.dict())
+    fake_db.append(post.model_dump())
     return post
 
-@app.get("/posts")
-def read_posts(skip: int=0, limit: int=len(fake_db), active: bool=True):
+@app.get("/posts/")
+def read_posts(active: bool, limit: int, skip: int=0):
     return [post for post in fake_db[skip: skip + limit] if post["active"] is active]
 
 @app.get("/posts/{framework}")
