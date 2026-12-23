@@ -4,7 +4,7 @@ from fastapi import APIRouter, status
 from schemas.post import PostIn
 from views.post import PostOut
 
-router = APIRouter()
+router = APIRouter(prefix="/posts", tags=["posts"])
 
 fake_db = [
     {
@@ -30,18 +30,18 @@ fake_db = [
 ]
 
 
-@router.post("/posts/", status_code=status.HTTP_201_CREATED, response_model=PostOut)
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=PostOut)
 def create_post(post: PostIn):
     fake_db.append(post.model_dump())
     return post
 
 
-@router.get("/posts/", response_model=list[PostOut])
+@router.get("/", response_model=list[PostOut])
 def read_posts(active: bool, limit: int, skip: int = 0):
     return [post for post in fake_db[skip : skip + limit] if post["active"] is active]
 
 
-@router.get("/posts/all/")
+@router.get("/all/")
 def read_all_posts():
     return fake_db
 
